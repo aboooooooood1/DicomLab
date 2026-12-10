@@ -19,7 +19,7 @@ DicomLab is my attempt to build that tool, one small stage at a time:
 ## Status
 
 - [x] **Stage 1** - read a single `.dcm` file with fo-dicom and print five tags
-- [ ] Stage 2 - scan a whole folder, filter and sort with LINQ
+- [x] Stage 2 - scan a whole folder, filter and sort with LINQ
 - [ ] Stage 3 - import into SQLite with EF Core, no duplicate studies
 - [ ] Stage 4 - a Web API to search studies
 - [ ] Stage 5 - read pixel data, render PNG thumbnails, apply windowing
