@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="fo-dicom" Version="5.2.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
