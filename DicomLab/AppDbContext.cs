@@ -9,9 +9,17 @@ namespace DicomLab
     {
         public DbSet<ScanEntity> Scans => Set<ScanEntity>();
 
+        public AppDbContext()
+        {
+        }
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        {
+        }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=scanStage3.db");
+            if (!optionsBuilder.IsConfigured)
+                optionsBuilder.UseSqlite("Data Source=scanStage3.db");
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
