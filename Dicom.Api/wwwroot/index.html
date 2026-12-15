@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dicom.Api</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        table#scans {
+            border-collapse: collapse;
+            width: auto;
+        }
+
+        table#scans th,
+        table#scans td {
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        table#scans tbody tr {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        table#scans tbody tr:hover {
+            background-color: #f2f6fc;
+        }
+
+        table#scans tbody tr.selected {
+            background-color: #dceaff;
+            font-weight: 600;
+        }
+
+        #img {
+            display: block;
+            max-width: 420px;
+            margin-top: 16px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Scans</h1>
+    <table id="scans" border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>File</th>
+                <th>Patient</th>
+                <th>Modality</th>
+                <th>Study date</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <img id="img" alt="" style="max-width: 420px; margin-top: 16px;">
+    <script>
+        fetch('/scans')
+            .then(r => r.json())
+            .then(data => {
+                const tbody = document.querySelector('#scans tbody');
+                tbody.innerHTML = data.map(s => `
+          <tr>
+            <td>${s.fileName}</td>
+            <td>${s.patientName}</td>
+            <td>${s.modality}</td>
+            <td>${s.studyDate}</td>
+          </tr>
+        `).join('');
+
+                const rows = tbody.querySelectorAll('tr');
+                rows.forEach((tr, i) => {
+                    tr.onclick = () => {
+                        document.getElementById('img').src =
+                            '/api/images/' + encodeURIComponent(data[i].fileName);
+                    };
+                });
+            })
+            .catch(err => {
+                document.body.insertAdjacentHTML('beforeend', '<p>Error: ' + err + '</p>');
+            });
+    </script>
+</body>
+
+</html>

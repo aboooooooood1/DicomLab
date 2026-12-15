@@ -5,6 +5,7 @@ using FellowOakDicom.Imaging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -12,14 +13,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-app.MapGet("/", () => "Api is running.");
+// app.MapGet("/", () => "Api is running.");
 
-var datafolder = AppContext.BaseDirectory;
-var files = new Dictionary<string, string>
-{
-    ["ct"] = Path.Combine(datafolder,"CT_small.dcm")
-};
+var dataFolder = "C:\\Users\\Administrator\\Desktop\\samples";
 
+var files = Directory.EnumerateFiles(dataFolder, "*.dcm").ToDictionary(p => Path.GetFileName(p), p => p);
 
 app.MapGet("/api/images/{id}",(string id) =>
 {
@@ -48,25 +46,40 @@ app.MapGet("/scans", async (AppDbContext db,string ? name,string ? modality) =>
     return await query.Select(scan => new { scan.FileName, scan.PatientName, scan.Modality, scan.StudyDate }).ToListAsync();
 });
 
-static byte[] RenderPng(DicomDataset fds,double wc,double ww)
+static byte[] RenderPng(DicomDataset fds, double wc, double ww)
 {
     var pd = DicomPixelData.Create(fds);
-    var pixels = fds.GetValues<ushort>(DicomTag.PixelData);
-
-    double lo = wc - ww / 2;
-    double hi = wc + ww / 2;
-
-    var gray = new byte[pixels.Length];
+    int n = pd.Width * pd.Height;
 
     double slope = fds.GetSingleValueOrDefault<double>(DicomTag.RescaleSlope, 1.0);
     double intercept = fds.GetSingleValueOrDefault<double>(DicomTag.RescaleIntercept, 0.0);
 
-    for (int i = 0; i < pixels.Length; i++)
+    double lo = wc - ww / 2;
+    double hi = wc + ww / 2;
+
+    var gray = new byte[n];
+
+    if (pd.BitsAllocated == 8)
     {
-        double hu = pixels[i] * slope + intercept;
-        double v = (hu - lo) / (hi - lo);
-        v = Math.Clamp(v, 0, 1);
-        gray[i] = (byte)(v * 255);
+        var px = fds.GetValues<byte>(DicomTag.PixelData);
+        lo = 0;
+        hi = 255;
+
+        for (int i = 0; i < n; i++)
+        {
+            double hu = px[i] * slope + intercept;
+            gray[i] = (byte)(Math.Clamp((hu - lo) / (hi - lo), 0, 1) * 255);
+        }
+    }
+    else
+    {
+        var px = fds.GetValues<ushort>(DicomTag.PixelData);
+
+        for (int i = 0; i < n; i++)
+        {
+            double hu = px[i] * slope + intercept;
+            gray[i] = (byte)(Math.Clamp((hu - lo) / (hi - lo), 0, 1) * 255);
+        }
     }
 
     using var img = Image.LoadPixelData<L8>(gray, pd.Width, pd.Height);
@@ -75,5 +88,8 @@ static byte[] RenderPng(DicomDataset fds,double wc,double ww)
     return ms.ToArray();
 }
 
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.Run();
