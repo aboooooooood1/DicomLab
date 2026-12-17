@@ -24,7 +24,7 @@ DicomLab is my attempt to build that tool, one small stage at a time:
 - [x] Stage 4 - a Web API to search studies
 - [x] Stage 5 - read pixel data, render PNG thumbnails, apply windowing
 - [x] Stage 6 - a small HTML page to browse the images
-- [ ] Stage 7 - anonymization and clean export
+- [x] Stage 7 - anonymization and clean export
 - [ ] Stage 8 - deploy to a free host
 
 ## Stage 1
