@@ -29,6 +29,34 @@ app.MapGet("/api/images/{id}",(string id) =>
     return Results.File(RenderPng(d.Dataset,40,400), "image/png");
 });
 
+app.MapGet("/api/anonymize/{id}", (string id) =>
+{
+    if (!files.TryGetValue(id, out var filePath) || !File.Exists(filePath))
+    {
+        return Results.NotFound();
+    }
+
+    var d = DicomFile.Open(filePath);
+    var ds = d.Dataset;
+
+    ds.AddOrUpdate(DicomTag.PatientName, "ANONYMIZED");
+    ds.AddOrUpdate(DicomTag.PatientID, "ANONYMIZED");
+    ds.AddOrUpdate(DicomTag.PatientBirthDate, "19000101");
+    ds.AddOrUpdate(DicomTag.InstitutionName, "ANONYMIZED");
+    ds.AddOrUpdate(DicomTag.InstitutionAddress, "ANONYMIZED");
+    ds.AddOrUpdate(DicomTag.StudyDate, "19000101");
+    ds.AddOrUpdate(DicomTag.SeriesDate, "19000101");
+    ds.AddOrUpdate(DicomTag.StudyTime, "000000");
+    ds.AddOrUpdate(DicomTag.SeriesTime, "000000");
+
+    var ms = new MemoryStream();
+    d.Save(ms);
+    ms.Position = 0;
+
+    var name = "anon-" + Path.GetFileNameWithoutExtension(id) + ".dcm";
+    return Results.File(ms, "application/dicom", name);
+});
+
 app.MapGet("/scans", async (AppDbContext db,string ? name,string ? modality) =>
 {
     var query = db.Scans.AsNoTracking();
@@ -45,6 +73,7 @@ app.MapGet("/scans", async (AppDbContext db,string ? name,string ? modality) =>
 
     return await query.Select(scan => new { scan.FileName, scan.PatientName, scan.Modality, scan.StudyDate }).ToListAsync();
 });
+
 
 static byte[] RenderPng(DicomDataset fds, double wc, double ww)
 {

@@ -56,6 +56,7 @@
                 <th>Patient</th>
                 <th>Modality</th>
                 <th>Study date</th>
+                <th>Export</th>
             </tr>
         </thead>
         <tbody></tbody>
@@ -73,6 +74,7 @@
             <td>${s.patientName}</td>
             <td>${s.modality}</td>
             <td>${s.studyDate}</td>
+            <td><a href="/api/anonymize/${s.fileName}">Anonymize</a></td>
           </tr>
         `).join('');
 
